@@ -39,6 +39,11 @@ export default function ProjectCard({
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
 
+    // Skip the tilt/spotlight effect on touch devices — mouse-tracking
+    // gestures don't translate well to touch and feel janky (they only
+    // fire on tap-and-hold, not on normal scroll/tap interaction).
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -53,17 +58,20 @@ export default function ProjectCard({
     const normalizedX = (x - centerX) / centerX;
     const normalizedY = (y - centerY) / centerY;
 
-    // Calculate rotation (max ±12 degrees, feels responsive without being excessive)
-    const rotateX = normalizedY * -12;
-    const rotateY = normalizedX * 12;
+    // Calculate rotation (max ±9 degrees — noticeable but restrained)
+    const rotateX = normalizedY * -9;
+    const rotateY = normalizedX * 9;
 
     setTiltStyle({
-      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(15px)`,
+      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`,
     });
   };
 
-  const handleMouseEnter = () => setIsHovering(true);
-  
+  const handleMouseEnter = () => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    setIsHovering(true);
+  };
+
   const handleMouseLeave = () => {
     setIsHovering(false);
     setMousePosition({ x: 0, y: 0 });
