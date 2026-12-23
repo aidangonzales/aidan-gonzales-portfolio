@@ -6,7 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "shoot": "node scripts/shoot-photography.mjs",
+    "shoot:compact": "node scripts/shoot-compact.mjs",
+    "check:overflow": "node scripts/check-vw.mjs",
+    "check:wall": "node scripts/check-wall.mjs",
+    "check:flash": "node scripts/measure-flash.mjs",
+    "check:hover": "node scripts/check-hover-stability.mjs",
+    "check:visual": "node scripts/shoot-photography.mjs && node scripts/check-vw.mjs && node scripts/check-wall.mjs && node scripts/check-hover-stability.mjs && node scripts/measure-flash.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
@@ -20,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "playwright": "^1.62.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

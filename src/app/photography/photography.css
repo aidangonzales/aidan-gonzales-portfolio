@@ -1,0 +1,952 @@
+/*
+ * ═══════════════════════════════════════════════════════════════════════════
+ * PHOTOGRAPHY SECTION STYLESHEET
+ *
+ * Imported by src/app/photography/layout.tsx and nowhere else, so none of this
+ * reaches the portfolio side of the site. Every class is prefixed `ph-` and
+ * every custom property `--ph-`, so nothing can collide with globals.css or
+ * with a Tailwind utility.
+ *
+ * The album registry (src/data/photography.ts) sets these properties on each
+ * album's root element via `canvasVars()`:
+ *
+ *   --ph-bg  --ph-ink  --ph-ink-muted  --ph-accent  --ph-surface
+ *   --ph-grain (0-1)   --ph-grain-blend   --ph-vignette (0-1)
+ *
+ * so the same rules below produce five different rooms.
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+
+/* ───────────────────────────────────────────────────────────── display faces */
+
+/*
+ * Each album says its own name in its own voice. The families are declared in
+ * the photography layout with next/font, which means the portfolio never
+ * downloads any of them.
+ */
+.ph-face-serif {
+  font-family: var(--font-display-serif), "Times New Roman", Times, serif;
+  font-weight: 400;
+}
+
+.ph-face-didone {
+  font-family: var(--font-ph-didone), Didot, "Bodoni MT", Georgia, serif;
+}
+
+.ph-face-poster {
+  font-family: var(--font-ph-poster), "Arial Narrow", "Helvetica Neue", sans-serif;
+  font-weight: 400;
+}
+
+.ph-face-garamond {
+  font-family: var(--font-ph-garamond), Garamond, Georgia, serif;
+}
+
+/* ────────────────────────────────────────────────────────── section defaults */
+
+.ph-root {
+  background: var(--ph-bg);
+  color: var(--ph-ink);
+  /*
+   * Makes the album a stacking context, which does two things: it keeps the
+   * grain's blend mode inside the album, and it lets the paper, lamp and torch
+   * layers sit at z-index -1 — above the page colour but *behind* the
+   * photographs. Without it those layers would escape to the root stacking
+   * context and end up behind the page colour entirely, or tint every print.
+   *
+   * `isolation` does not create a containing block for fixed positioning, so the
+   * atmosphere layers still span the viewport rather than the album.
+   */
+  isolation: isolate;
+  /*
+   * Contains the horizontal reach of the scroll reveals.
+   *
+   * Every album's reveal starts from a transformed state, and two of those states
+   * are wider than the element: `settle` opens at scale(1.035), so a frame sized
+   * to 86% of a narrow screen hangs about 6px past each edge, and `pan` opens at
+   * translate3d(28px,0,0), which pushes a near-full-width phone frame 12px past
+   * the right. Because a photograph is only revealed once and Nocturne holds
+   * seventy-five of them, most frames are in that pre-reveal state at any moment —
+   * so the overflow was not a flicker, it was a permanent horizontal scrollbar on
+   * Nocturne and Us at phone widths.
+   *
+   * `clip` rather than `hidden` on purpose. `overflow-x: hidden` would force the
+   * cross axis to `auto` and turn the album into its own scroll container, which
+   * breaks page scrolling; `overflow-x: clip` is the one value that may be paired
+   * with `overflow-y: visible`.
+   *
+   * Fixed descendants are unaffected: their containing block is the viewport, and
+   * `isolation` does not change that, so the grain, vignette, top bar, progress
+   * rule and lightbox still span the screen.
+   */
+  overflow-x: clip;
+  /* Colours the overscroll area and the mobile browser chrome to match. */
+  overscroll-behavior-y: none;
+}
+
+/*
+ * The global focus ring is burnt orange, which is right for the portfolio and
+ * wrong against five other palettes. Inside an album the ring takes the album's
+ * accent instead, so it stays obvious without breaking the room.
+ */
+.ph-root :focus-visible {
+  outline: 2px solid var(--ph-accent);
+  outline-offset: 3px;
+  border-radius: 0;
+}
+
+.ph-root ::selection {
+  background: var(--ph-accent);
+  color: var(--ph-bg);
+}
+
+/* Small technical label: counts, exposures, accession numbers. */
+.ph-label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-label-lg {
+  font-size: 0.6875rem;
+  letter-spacing: 0.26em;
+}
+
+/* Hairline in the album's own ink, at a weight that survives on any canvas. */
+.ph-rule {
+  height: 1px;
+  background: color-mix(in srgb, var(--ph-ink) 22%, transparent);
+}
+
+/*
+ * Clock time set down the margin beside a frame. Used by Nocturne, where the
+ * hour a photograph was taken is part of what the photograph is about.
+ */
+.ph-stamp {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.ph-rule-accent {
+  height: 1px;
+  background: color-mix(in srgb, var(--ph-accent) 60%, transparent);
+}
+
+/* ───────────────────────────────────────────────────────────────── atmosphere */
+
+/*
+ * Film grain.
+ *
+ * A fixed, oversized noise tile shifted on a stepped animation, which is what
+ * makes it read as grain moving through a projector gate rather than as a
+ * static texture stuck to the glass.
+ *
+ * Both the strength *and the blend mode* come from the album, and the blend mode
+ * is the part that matters. `overlay` — which this used to be for every album —
+ * multiplies in the shadows and screens in the highlights, so it produced
+ * literally zero grain on Nocturne's #000000 page, almost none on the other dark
+ * canvases, and almost none on Idyll's cream: the only album with any visible
+ * texture was Grit, whose mid-grey happens to be the one value overlay bites in.
+ * See GrainBlend in the album registry.
+ *
+ * The tile is desaturated with feColorMatrix. Raw feTurbulence writes independent
+ * noise into R, G and B, so the tile is coloured confetti; that is invisible
+ * under `overlay` on grey but obvious as chroma speckle the moment it is screened
+ * onto black.
+ */
+.ph-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 30;
+  pointer-events: none;
+  opacity: var(--ph-grain, 0.4);
+  mix-blend-mode: var(--ph-grain-blend, overlay);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: ph-grain-shift 1.1s steps(1, end) infinite;
+  will-change: transform;
+}
+
+@keyframes ph-grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-14px, 8px, 0);
+  }
+  40% {
+    transform: translate3d(9px, -12px, 0);
+  }
+  60% {
+    transform: translate3d(-7px, -6px, 0);
+  }
+  80% {
+    transform: translate3d(12px, 10px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/*
+ * Corner falloff. Nocturne leans on this hard — it is most of what makes the
+ * page feel like a street rather than a black rectangle.
+ */
+.ph-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: var(--ph-vignette, 0.4);
+  background: radial-gradient(
+    ellipse 100% 80% at 50% 45%,
+    transparent 35%,
+    rgb(0 0 0 / 0.55) 100%
+  );
+}
+
+/*
+ * Paper. Two soft tone washes plus a fine fibre noise, so the printed albums
+ * have an uneven surface instead of a flat cream fill.
+ *
+ * Behind the photographs (see `.ph-root`): the multiply blend is meant to make
+ * the *page* feel like stock, not to lay a texture over the prints.
+ *
+ * The fibre is desaturated with feColorMatrix, and this matters more here than
+ * anywhere. Raw feTurbulence writes independent noise into R, G and B, so the
+ * tile is coloured confetti; multiplied onto a cream page at 0.55 that read as
+ * pink and green mottling across the whole of Idyll — closer to mildew than to
+ * paper. Neutral noise multiplied onto cream is what a fibre actually looks like.
+ * Strength is down too, because visible tooth competes with the plates.
+ */
+.ph-paper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 15% 10%, rgb(0 0 0 / 0.035), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 85% 90%, rgb(90 70 40 / 0.05), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: auto, auto, 300px 300px;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+/*
+ * Overhead lamp, for Relic. Warm, off-centre, and stronger at the top of the
+ * page, which is where a cabinet light would be. Behind the objects, so it lights
+ * the room rather than tinting the prints.
+ */
+.ph-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+      ellipse 120% 60% at 50% -10%,
+      color-mix(in srgb, var(--ph-accent) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgb(0 0 0 / 0.5), transparent 70%);
+}
+
+/*
+ * Nocturne's pointer light: a very soft cold pool that follows the cursor,
+ * driven by --ph-x / --ph-y written from a rAF loop. Off on touch devices, where
+ * there is no cursor to follow.
+ *
+ * Behind the frames, so the light spills across the empty street and stops at the
+ * edge of a photograph instead of washing over it.
+ */
+.ph-torch {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+  background: radial-gradient(
+    380px circle at var(--ph-x, 50%) var(--ph-y, 50%),
+    color-mix(in srgb, var(--ph-accent) 9%, transparent),
+    transparent 70%
+  );
+}
+
+.ph-torch[data-active="true"] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ph-torch {
+    display: none;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────── motion */
+
+/*
+ * Reveal on scroll.
+ *
+ * One class, five signatures, chosen by the album's `motion` token. The hidden
+ * state is in the server HTML so nothing flashes before the observer arms; the
+ * <noscript> block in the photography layout unhides everything for visitors
+ * without JavaScript.
+ *
+ * Deliberately no `will-change`: Nocturne puts seventy-five of these on one
+ * page, and promoting every one of them to its own layer costs more than the
+ * transition saves.
+ */
+
+.ph-reveal[data-motion="settle"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(1.035);
+  filter: blur(12px);
+  transition:
+    opacity 1400ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1400ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-reveal[data-motion="lift"] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Grit does not ease. Things are either up or they are not. */
+.ph-reveal[data-motion="cut"] {
+  opacity: 0;
+  transition: opacity 110ms linear;
+}
+
+.ph-reveal[data-motion="pan"] {
+  opacity: 0;
+  transform: translate3d(28px, 0, 0);
+  transition:
+    opacity 800ms ease-out,
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ph-reveal[data-motion="leaf"] {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition:
+    opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-reveal[data-in="true"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Entrance animations for title cards, which play on load rather than on scroll. */
+@keyframes ph-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ph-rise-blur {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes ph-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A rule drawing itself, used under titles. */
+@keyframes ph-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Very slow cover drift, so a still image is never quite still. */
+@keyframes ph-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.ph-enter {
+  animation: ph-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ph-enter-blur {
+  animation: ph-rise-blur 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ph-enter-fade {
+  animation: ph-fade 1600ms ease-out both;
+}
+
+.ph-draw {
+  transform-origin: left center;
+  animation: ph-draw 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ph-drift {
+  animation: ph-drift 26s ease-out both;
+}
+
+/*
+ * Ambient drift, for the index at rest.
+ *
+ * `ph-drift` plays once and stops, which is right for a title card you scroll
+ * away from. The index sits still under a visitor deciding what to click, and a
+ * cover that has finished moving reads as a screenshot. This loops instead, very
+ * slowly, and returns to where it started so the cross-fade between covers never
+ * has a jump in it.
+ *
+ * Applied to the wrapper holding every cover, not to individual covers. It must
+ * never be toggled: an animation added or removed mid-flight cuts the transform
+ * straight to its new value, and transitions cannot smooth that. Keeping it on a
+ * permanent element leaves the covers free to use `transform` for their own
+ * hover push-in, which composes with this through nesting.
+ */
+@keyframes ph-ambient {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.4%, -1.1%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.ph-ambient {
+  animation: ph-ambient 34s ease-in-out infinite;
+}
+
+/* Scroll cue at the foot of a title card: a hairline that breathes. */
+@keyframes ph-cue {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.9;
+  }
+}
+
+.ph-cue {
+  transform-origin: top center;
+  animation: ph-cue 2.6s ease-in-out infinite;
+}
+
+/*
+ * Printed hoarding strip, for Grit. The content is duplicated in the markup, so
+ * translating exactly half the track loops without a seam.
+ */
+@keyframes ph-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ph-marquee {
+  animation: ph-marquee 48s linear infinite;
+}
+
+/*
+ * Lightbox. The veil fades, then the photograph settles in from very slightly
+ * large — the same gesture as picking something up rather than having it appear.
+ * Keyed on the photograph's id in React so paging replays it.
+ */
+@keyframes ph-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ph-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ph-veil-in {
+  animation: ph-veil-in 240ms ease-out both;
+}
+
+.ph-lightbox-in {
+  animation: ph-lightbox-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ──────────────────────────────────────────────────────────────── wall text */
+
+/*
+ * The authored paragraph at the entrance to an album — the gallery's wall text,
+ * beside the door rather than after the exit.
+ *
+ * The measure is set in characters rather than rems so it stays a readable line
+ * length whichever of the five faces it lands in, since a didone at 1.25rem and a
+ * poster sans at 1rem fit very different numbers of words into 38rem.
+ */
+.ph-wall-text {
+  max-width: 62ch;
+}
+
+/*
+ * Hairline standing to the left of the wall text, in the album's accent. Reads as
+ * the edge of a printed label rather than as a blockquote, because it stops short
+ * of the paragraph's last line.
+ */
+.ph-wall-mark {
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ph-accent) 70%, transparent),
+    color-mix(in srgb, var(--ph-accent) 10%, transparent) 78%,
+    transparent
+  );
+}
+
+/*
+ * The signature at the foot of an album. Set in the album's own display face, so
+ * the one human constant in the section still speaks in the voice of whichever
+ * room it is standing in.
+ */
+.ph-signature {
+  letter-spacing: 0.01em;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+/* ─────────────────────────────────────────────────────────── shared surfaces */
+
+/*
+ * A photograph's edge, on paper.
+ *
+ * A bright plate printed on cream stock needs a faint ink edge or it bleeds into
+ * the margin. The dark albums have no equivalent rule on purpose: Nocturne's
+ * frames are meant to have no edge at all, Relic's stand on mat board, Grit's butt
+ * against each other, and Us's sit in film rebate. A drop shadow under all of
+ * them would be the same generic "card" treatment five times over, which is the
+ * look this section exists to avoid.
+ */
+.ph-print-paper {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 24px 40px -34px rgb(60 50 35 / 0.55);
+}
+
+/* ───────────────────────────────────────────────────── Relic: cabinet pieces */
+
+/*
+ * Mat board. The print sits on cream card with a wider margin at the bottom,
+ * which is how a mounted photograph is actually cut, and the caption is printed
+ * on the mat rather than floating under it.
+ */
+.ph-mat {
+  background: var(--ph-surface);
+  padding: 4.5% 4.5% 3.5%;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 26px 40px -28px rgb(0 0 0 / 0.95);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ph-shelf-item:hover .ph-mat,
+/*
+ * :focus-within rather than :focus-visible — the thing that takes focus is the
+ * button inside the item, so a selector on the item itself would never match.
+ */
+.ph-shelf-item:focus-within .ph-mat {
+  transform: translateY(-6px);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.4),
+    0 44px 60px -30px rgb(0 0 0 / 0.95),
+    0 0 60px -10px color-mix(in srgb, var(--ph-accent) 22%, transparent);
+}
+
+/* The shelf itself: brass, brightest under the middle of the run. */
+.ph-shelf {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--ph-accent) 55%, transparent) 12%,
+    color-mix(in srgb, var(--ph-accent) 70%, transparent) 50%,
+    color-mix(in srgb, var(--ph-accent) 55%, transparent) 88%,
+    transparent
+  );
+}
+
+/* Reflected sheen just below the shelf line. */
+.ph-shelf-glow {
+  height: 26px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ph-accent) 9%, transparent),
+    transparent
+  );
+}
+
+/* ─────────────────────────────────────────────────────── Grit: the pasted wall */
+
+/*
+ * Square cells, measured from the container rather than the viewport.
+ *
+ * `vw` includes the scrollbar, so rows sized in `vw` are a percent or so taller
+ * than the columns are wide, the cells stop being square, and every frame in the
+ * album gets quietly cropped by that percent. `cqw` is a percentage of this
+ * element's own inline size, which is the number the columns are actually
+ * dividing up.
+ */
+.ph-wall-frame {
+  container-type: inline-size;
+}
+
+.ph-wall {
+  grid-auto-rows: calc(100cqw / 6);
+}
+
+@media (min-width: 1024px) {
+  .ph-wall {
+    grid-auto-rows: calc(100cqw / 12);
+  }
+}
+
+/*
+ * The wall is monochrome. Colour comes back only under the pointer, and it comes
+ * back as a cut rather than a fade — a dissolve would be a different album.
+ */
+.ph-tile img {
+  filter: grayscale(1) contrast(1.16) brightness(0.94);
+  transition:
+    filter 90ms linear,
+    transform 90ms linear;
+}
+
+.ph-tile:hover img,
+.ph-tile:focus-visible img {
+  filter: grayscale(0) contrast(1.04) brightness(1);
+  transform: scale(1.015);
+}
+
+/* Stencilled number, printed straight onto the frame in the corner. */
+.ph-stencil {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0.4rem 0.55rem;
+  background: var(--ph-accent);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 90ms linear,
+    transform 90ms linear;
+}
+
+.ph-tile:hover .ph-stencil,
+.ph-tile:focus-visible .ph-stencil {
+  opacity: 1;
+  transform: none;
+}
+
+/* ────────────────────────────────────────────────────────── Us: the film roll */
+
+/*
+ * Perforations. Two rails of rounded rectangles at 35mm-ish spacing, drawn in
+ * the page background so they read as holes punched through the strip.
+ */
+.ph-sprockets {
+  height: 22px;
+  background-image: radial-gradient(
+    closest-side,
+    var(--ph-bg) 0 92%,
+    transparent 96%
+  );
+  background-size: 34px 13px;
+  background-position: center;
+  background-repeat: repeat-x;
+}
+
+/* The strip the frames lie on. */
+.ph-strip {
+  background: var(--ph-surface);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset,
+    0 -1px 0 rgb(255 255 255 / 0.04) inset;
+}
+
+/* Edge printing: manufacturer text along the rebate, in amber. */
+.ph-edge-print {
+  color: var(--ph-accent);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* Frame divider between exposures. */
+.ph-rebate {
+  width: 1px;
+  align-self: stretch;
+  background: color-mix(in srgb, var(--ph-accent) 18%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────── Idyll: the printed book */
+
+/* Running head and folio, set in the album's own face. */
+.ph-folio {
+  color: var(--ph-ink-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+}
+
+/* Opening initial on the album note. */
+.ph-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-ph-garamond), Garamond, Georgia, serif;
+  font-size: 4.4em;
+  line-height: 0.78;
+  padding: 0.06em 0.09em 0 0;
+  color: var(--ph-accent);
+}
+
+/* Double rule, the way a title page is ruled. */
+.ph-double-rule {
+  border-top: 1px solid color-mix(in srgb, var(--ph-ink) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ph-ink) 22%, transparent);
+  height: 4px;
+}
+/* ─────────────────────────────────────────── travelling between albums */
+
+/*
+ * Album-to-album navigation, as a continuation of the scroll rather than a cut.
+ *
+ * The arriving album climbs a full viewport from below while the departing one
+ * carries on upward and dissolves. The two snapshots overlap and the new one is
+ * painted on top, so the effect is the next album rising over the current one from
+ * the bottom edge — which is what scrolling down looks like.
+ *
+ * The distances are deliberately unequal. The album being left behind moves only
+ * about a fifth of a screen: it is going away, so it should get out of the way and
+ * stop asking for attention. The album arriving travels the whole screen, because
+ * that distance *is* the point — it is what makes this read as travel rather than
+ * as a fade. The easings differ for the same reason: the exit accelerates away,
+ * the arrival is a long decelerating curve so it settles instead of stopping.
+ *
+ * Kept inside a reduced-motion guard rather than being overridden in the block at
+ * the foot of this file: it is far simpler never to declare these than to try to
+ * unwind them afterwards.
+ */
+@media not (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.album-next-exit) {
+    animation:
+      440ms cubic-bezier(0.4, 0, 1, 1) both ph-album-depart-up,
+      340ms ease-in both ph-album-dissolve;
+  }
+
+  ::view-transition-new(.album-next-enter) {
+    animation: 860ms cubic-bezier(0.16, 1, 0.3, 1) both ph-album-arrive-from-below;
+  }
+
+  ::view-transition-old(.album-prev-exit) {
+    animation:
+      440ms cubic-bezier(0.4, 0, 1, 1) both ph-album-depart-down,
+      340ms ease-in both ph-album-dissolve;
+  }
+
+  ::view-transition-new(.album-prev-enter) {
+    animation: 860ms cubic-bezier(0.16, 1, 0.3, 1) both ph-album-arrive-from-above;
+  }
+}
+
+@keyframes ph-album-arrive-from-below {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ph-album-arrive-from-above {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ph-album-depart-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-22%);
+  }
+}
+
+@keyframes ph-album-depart-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(22%);
+  }
+}
+
+@keyframes ph-album-dissolve {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+
+
+/* ───────────────────────────────────────────────────────────── shared chrome */
+
+/* Scroll progress hairline, in the album's accent. */
+.ph-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 45;
+  background: var(--ph-accent);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/*
+ * Underline that draws itself in on hover, used on every link in the section so
+ * the whole album family shares one interaction idiom.
+ */
+.ph-underline {
+  position: relative;
+}
+
+.ph-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ph-underline:hover::after,
+.ph-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ──────────────────────────────────────────────────────────── reduced motion */
+
+/*
+ * globals.css already collapses durations for visitors who ask for less motion.
+ * These rules go further and remove the things that a collapsed duration would
+ * leave behind: the blur and offset a reveal starts from, the grain shimmer, and
+ * the cover drift.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ph-reveal,
+  .ph-reveal[data-motion] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .ph-grain {
+    animation: none !important;
+  }
+
+  .ph-cue,
+  .ph-marquee {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.6;
+  }
+
+  /*
+   * Only the movement is removed. The rule below must not touch opacity: the
+   * index stacks all five covers and hides four of them with it, so forcing
+   * opacity would reveal the whole pile at once.
+   */
+  .ph-ambient {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .ph-lightbox-in,
+  .ph-veil-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ph-drift,
+  .ph-enter,
+  .ph-enter-blur,
+  .ph-enter-fade,
+  .ph-draw {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

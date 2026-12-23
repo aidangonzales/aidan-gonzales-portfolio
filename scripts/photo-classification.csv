@@ -1,0 +1,220 @@
+# Album classification for the a6700 photo set (213 photos).
+# Albums: after-dark | texture | found | bloom | faces
+#
+# NOTE: an earlier pass wrongly identified "extreme tilt" as a signature style.
+# That was an artifact of ignoring EXIF orientation (164 of 213 frames are
+# portrait, orientation=8). The "tilt" album is retired; "found" replaces it.
+index,filename,album,note
+1,DSC00017.JPG,nocturne,neon varsity theater sign at night
+2,DSC00051.JPG,relic,bw concrete slats with paint drip
+3,DSC00065.JPG,us,cat portrait looking up
+4,DSC00078.JPG,nocturne,magenta lit bedroom lamp
+5,DSC00085.JPG,us,young man seated in warm lit room
+6,DSC00143.JPG,nocturne,streetlight and tree at night
+7,DSC00148.JPG,grit,long corridor one-point perspective
+8,DSC00152.JPG,grit,stair railing shadows on stone
+9,DSC00162.JPG,grit,power lines and pole against pale sky
+10,DSC00175.JPG,grit,red and pink newspaper boxes
+11,DSC00182.JPG,us,cat in courtyard low angle
+12,DSC00199.JPG,nocturne,facade grid with light strips
+13,DSC00305.JPG,nocturne,bw spotlights glowing on dark wall
+14,DSC00316.JPG,relic,macro metal scrollwork on lavender wall
+15,DSC00320.JPG,grit,covered walkway symmetric perspective
+16,DSC00346.JPG,nocturne,teal glowing bottle in darkness
+17,DSC00367.JPG,nocturne,tree lit at night by apartments
+18,DSC00380.JPG,nocturne,dark night landscape distant light
+19,DSC00419.JPG,us,two women with balloon arch
+20,DSC00434.JPG,idyll,lakeside pavilion green field blue sky
+21,DSC00439.JPG,idyll,bluebonnet in grass shallow dof
+22,DSC00454.JPG,idyll,backlit bluebonnet silhouette at sunset
+23,DSC00459.JPG,idyll,trail through field distant figures
+24,DSC00500.JPG,idyll,river at sunset
+25,DSC00506.JPG,idyll,grass seedheads backlit at sunset
+26,DSC00511.JPG,grit,trailer and office chair found scene
+27,DSC00543.JPG,idyll,blossom branch indoors soft light
+28,DSC00568.JPG,nocturne,dim interior hallway and stairs
+29,DSC00577.JPG,nocturne,red theater curtain with spotlight
+30,DSC00589.JPG,relic,stack of papers macro
+31,DSC00605.JPG,relic,candlesticks and incense burner
+32,DSC00608.JPG,relic,dumbbell on carpet extreme shallow dof
+33,DSC00613.JPG,relic,wooden bench slats macro
+34,DSC00628.JPG,relic,class ring in presentation box
+35,DSC00670.JPG,relic,open sheet music
+36,DSC00696.JPG,relic,ornate metal scrollwork backlit gold
+37,DSC00700.JPG,nocturne,lamp and wire coils glowing warm
+38,DSC00745.JPG,nocturne,hanging lantern in arched window
+39,DSC00790.JPG,relic,sepia prints scattered on table
+40,DSC00836.JPG,idyll,pink purple sunset sky tree silhouette
+41,DSC00902.JPG,idyll,lizard on gravel low angle
+42,DSC00907.JPG,us,man seated on park bench
+43,DSC00919.JPG,idyll,yellow coneflowers
+44,DSC00928.JPG,us,young man headshot portrait
+45,DSC00931.JPG,us,young man peace sign
+46,DSC00949.JPG,us,dog portrait
+47,DSC00968.JPG,us,young man portrait outdoors
+48,DSC01015.JPG,us,young man profile portrait
+49,DSC01044.JPG,relic,toys and stuffed animals shallow dof
+50,DSC01098.JPG,nocturne,silhouette against sonic sign
+51,DSC01110.JPG,relic,old crt tv ceiling mounted
+52,DSC01112.JPG,relic,three vintage gauges on wall
+53,DSC01120.JPG,relic,billiard balls on rack
+54,DSC01135.JPG,relic,decorative dragonfly on wall
+55,DSC01156.JPG,us,two people working on electronics
+56,DSC01183.JPG,relic,ceiling light fixture from below
+57,DSC01216.JPG,relic,vintage blender control panel macro
+58,DSC01243.JPG,us,two people playing chess
+59,DSC01296.JPG,us,man close portrait hands clasped
+60,DSC01297.JPG,relic,lamp shade pleats radial abstract
+61,DSC01322.JPG,relic,crumpled foil dark
+62,DSC01344.JPG,idyll,pink periwinkle flowers
+63,DSC01358.JPG,relic,dartboard wall repetition
+64,DSC01361.JPG,grit,wooden fence and dirt yard
+65,DSC01393.JPG,nocturne,sparkler and silhouette at night
+66,DSC01442.JPG,nocturne,near black faint stars
+67,DSC01461.JPG,relic,wine bottle still life with plant
+68,DSC01480.JPG,us,kid playing soccer
+69,DSC01503.JPG,idyll,figure small by lake at dusk
+70,DSC01514.JPG,idyll,red buoy on calm lake
+71,DSC01530.JPG,us,man loading kayak at dock
+72,DSC01534.JPG,us,couple on bench from behind
+73,DSC01540.JPG,us,two people seated under tree
+74,DSC01547.JPG,relic,tree bark macro
+75,DSC01554.JPG,nocturne,led ring light with spider web
+76,DSC01560.JPG,us,drumline on field
+77,DSC01589.JPEG,us,row of people on bar stools
+78,DSC01609.JPG,relic,figurine on bookshelf
+79,DSC01622.JPG,relic,blurred glassware abstract
+80,DSC01642.JPG,idyll,trail with caution sign big sky
+81,DSC01653.JPG,grit,shipping container behind foliage
+82,DSC01670.JPG,idyll,white fluffy seedheads
+83,DSC01682.JPG,idyll,purple wildflower in green
+84,DSC01709.JPG,relic,rusted post macro
+85,DSC01756.JPG,grit,two park benches symmetric
+86,DSC01780.JPEG,relic,poolside with small figurine
+87,DSC06040.JPG,nocturne,lit candy canes at night
+88,DSC06141.JPG,nocturne,train platform at dusk
+89,DSC06152.JPG,grit,commuter train at platform
+90,DSC06156.JPG,grit,train motion blur at station
+91,DSC06193.JPG,us,dog on patterned couch
+92,DSC06200.JPG,us,woman browsing bookstore
+93,DSC06205.JPG,grit,antique store interior clutter
+94,DSC06216.JPG,grit,antique shop shelves
+95,DSC06217.JPG,relic,stained glass and hanging objects
+96,DSC06230.JPG,grit,shop interior couch and art
+97,DSC06255.JPG,us,young woman portrait curly hair
+98,DSC06271.JPG,nocturne,lit candle on table bokeh
+99,DSC06292.JPG,idyll,river rocks and city sky
+100,DSC06301.JPG,grit,bridge over river
+101,DSC06309.JPG,us,two people by the river
+102,DSC06325.JPG,grit,steel arch bridge geometry
+103,DSC06327.JPG,us,two women portrait by bridge
+104,DSC06345.JPG,us,profile portrait in red light
+105,DSC06347.JPG,us,woman seated in mural room
+106,DSC06370.JPG,nocturne,green lit graffiti alley
+107,DSC06420.JPG,grit,gallery wall of painted faces
+108,DSC06430.JPG,relic,crystals and gems with light
+109,DSC06432.JPG,grit,orange rail and corrugated metal
+110,DSC06496.JPG,relic,french horn ornament on tree
+111,DSC06603.JPG,grit,graffiti on weathered wood
+112,DSC06639.JPG,idyll,weed growing from concrete crack
+113,DSC06646.JPG,idyll,plant at base of tree
+114,DSC06699.JPG,nocturne,small plant lit against blackness
+115,DSC06703.JPG,nocturne,streetlight and dark trees
+116,DSC06811.JPG,us,two men playing pool in dark bar
+117,DSC06866.JPG,nocturne,night alley with dumpsters
+118,DSC06887.JPG,nocturne,paper lamp glowing in dark room
+119,DSC06903.JPG,grit,campus path and building overcast
+120,DSC06923.JPG,grit,mural wall with pipe and lamp
+121,DSC06993.JPG,idyll,autumn tree yellow leaves
+122,DSC07050.JPG,grit,skyscraper in fog minimal
+123,DSC07067.JPG,us,person photographing on wet street
+124,DSC07075.JPG,idyll,green leaves with water drops
+125,DSC07096.JPG,grit,skyline framed through metal square
+126,DSC07107.JPG,idyll,bridge and river reflection in fog
+127,DSC07121.JPG,idyll,tree roots and gravel
+128,DSC07131.JPG,grit,courtyard through window frame
+129,DSC07177.JPG,nocturne,fire truck emergency lights at night
+130,DSC07200.JPG,nocturne,apartment building lit pool
+131,DSC07277.JPG,nocturne,building at night light trails
+132,DSC07302.JPG,nocturne,red lit interior neon tubes
+133,DSC07322.JPG,nocturne,ut tower at dusk framed by trees
+134,DSC07354.JPG,nocturne,green lit stairwell wall
+135,DSC07474.JPG,nocturne,victorian turrets at dusk
+136,DSC07479.JPG,idyll,autumn canopy with sun flare
+137,DSC07587.JPG,nocturne,long exposure light trails
+138,DSC07620.JPG,nocturne,amber lamp glowing with bokeh
+139,DSC07623.JPG,relic,heart wreath decor with string lights
+140,DSC07629.JPG,nocturne,dark alley building at night
+141,DSC07656.JPG,nocturne,wet alley puddle reflection
+142,DSC07679.JPG,nocturne,red van before lit building
+143,DSC07698.JPG,nocturne,blue lit panel with round port
+144,DSC07713.JPG,nocturne,dark stairwell handrail light streaks
+145,DSC07732.JPG,nocturne,footbridge at night low angle
+146,DSC07759.JPG,nocturne,figure at lit brick entrance
+147,DSC07793.JPG,nocturne,stone building doorways at night
+148,DSC07821.JPG,nocturne,red graffiti wall alley at night
+149,DSC07825.JPG,nocturne,dark alley with fire escape
+150,DSC07827.JPG,grit,green graffiti on dumpster
+151,DSC07909.JPG,nocturne,car panning blur with light streaks
+152,DSC08045.JPG,grit,stairs symmetric minimal
+153,DSC08052.JPG,grit,stairs and railing geometry
+154,DSC08065.JPG,nocturne,dark facade blue and yellow windows
+155,DSC08113.JPG,us,three street musicians at night
+156,DSC08137.JPG,relic,memorial note candle and flowers
+157,DSC08166.JPG,nocturne,red glowing object in blackness
+158,DSC08207.JPG,relic,crocheted stuffed animal
+159,DSC08236.JPG,relic,bw abstract blades and leaves
+160,DSC08243.JPG,nocturne,gold suv at night with lights
+161,DSC08250.JPG,us,woman at table with food
+162,DSC08262.JPG,nocturne,parking structure at night
+163,DSC08367.JPG,nocturne,austin skyline at night over water
+164,DSC08397.JPG,nocturne,lit shop window with people inside
+165,DSC08447.JPG,nocturne,dark entryway with lit door
+166,DSC08458.JPG,grit,wooden benches courtyard low angle
+167,DSC08475.JPG,relic,stone monument macro angular
+168,DSC08537.JPG,idyll,pink bougainvillea
+169,DSC08546.JPG,nocturne,night stairs with figure and streetlight
+170,DSC08558.JPG,idyll,crepe myrtle against glass tower
+171,DSC08611.JPG,nocturne,rain covered window with bokeh
+172,DSC08675.JPG,nocturne,food truck at night with people
+173,DSC08739.JPG,nocturne,railing and stairs through gap
+174,DSC08746.JPG,nocturne,alley through posts warm brick
+175,DSC08764.JPG,nocturne,dark abandoned interior
+176,DSC08797.JPG,nocturne,dark passage with single light
+177,DSC08825.JPG,idyll,sun flare through tree low angle
+178,DSC08854.JPG,grit,corridor with flowers on rug
+179,DSC08867.JPG,grit,facade grid lit warm diagonal
+180,DSC08940.JPG,us,musician on stage green light
+181,DSC09050.JPG,nocturne,white corvette with string lights
+182,DSC09068.JPG,grit,wet floor sign with chairs
+183,DSC09074.JPG,relic,skateboard deck graphic macro
+184,DSC09089.JPG,us,person walking away on wet path
+185,DSC09127.JPG,grit,green building and pink wall at dusk
+186,DSC09140.JPG,grit,white door blue wall and weeds
+187,DSC09164.JPG,grit,blue dumpster with skyline
+188,DSC09199.JPG,nocturne,lit church tower in darkness
+189,DSC09223.JPG,nocturne,glowing embers
+190,DSC09253.JPG,nocturne,grand entrance at night with couple
+191,DSC09269.JPG,nocturne,bike rack under wall light
+192,DSC09298.JPG,grit,brick wall with tree shadows
+193,DSC09322.JPG,nocturne,orange posts at night green fence
+194,DSC09342.JPG,us,black and white cat on ledge
+195,DSC09372.JPG,nocturne,teal heart on bark with bokeh
+196,DSC09387.JPG,nocturne,green lit graffiti wall
+197,DSC09533.JPG,nocturne,red light and steel edge macro
+198,DSC09560.JPG,relic,bw sneaker study
+199,DSC09583.JPG,nocturne,twin lamp sconce on wood
+200,DSC09626.JPG,us,two people talking at night
+201,DSC09638.JPG,nocturne,stone steps and lamp at night
+202,DSC09663.JPG,us,pianist performing spotlit
+203,DSC09698.JPG,nocturne,building at night puddle reflection
+204,DSC09723.JPG,grit,long lit tunnel symmetric perspective
+205,DSC09743.JPG,nocturne,metal stairs at night
+206,DSC09763.JPG,nocturne,yellow bollard and ladder at night
+207,DSC09788.JPG,relic,drain pipe macro on concrete
+208,DSC09790.JPG,relic,row of red white bollards repetition
+209,DSC09846.JPG,nocturne,stop sign and one way sign at night
+210,DSC09888.JPG,grit,graffiti dumpster with leaves
+211,DSC09902.JPG,nocturne,narrow lit alley passage
+212,DSC09918.JPG,relic,motorcycle brake rotor macro
+213,DSC09985.JPG,nocturne,ut tower lit orange in fog
